@@ -42,10 +42,10 @@ export class ExplorationTracker extends HandlebarsApplicationMixin(ApplicationV2
     actions: {
       clearActivity: ExplorationTracker.onClearActivity,
       requestReroll: ExplorationTracker.onRequestReroll,
-	  requestActivity: ExplorationTracker.onRequestActivity,
-	  requestPartyActivities: ExplorationTracker.onRequestPartyActivities,
-	  clearAllActivities: ExplorationTracker.onClearAllActivities,
-	  closeWindow: ExplorationTracker.onCloseWindow
+	    requestActivity: ExplorationTracker.onRequestActivity,
+	    requestPartyActivities: ExplorationTracker.onRequestPartyActivities,
+	    clearAllActivities: ExplorationTracker.onClearAllActivities,
+	    closeWindow: ExplorationTracker.onCloseWindow
     }
   };
 

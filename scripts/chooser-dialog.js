@@ -1,7 +1,7 @@
 import { DEFAULT_ACTIVITIES, CHOOSER_TEMPLATE, ACTIONS_PACK_ID } from './constants.js';
 import { getPackDocumentByName } from './compendium-utils.js';
 import { openExplorationTracker } from './exploration-tracker.js';
-import { fetchPartyActivities } from './party-sync.js';
+import { fetchPartyActivities } from './socket-handlers.js';
 
 const renderTemplate = foundry.applications.handlebars.renderTemplate;
 const DialogV2 = foundry.applications.api.DialogV2;
