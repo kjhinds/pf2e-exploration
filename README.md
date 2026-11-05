@@ -11,4 +11,3 @@ The module also includes a macro that both GMs and Players can use.
 If a player uses the macro, a dialog will pop up allowing the players to choose from all of the "standard" exploration activities (e.g., Search, Cover Tracks, Guard, etc), plus any extra exploration activities they may have added to their character sheet. Submitting the dialog functions as if the player had assigned the exploration activity via their character sheet, so all the same automation described above executes.
 
 IF a GM uses the macro, they will get a dialog showing a summary of the entire party's current exploration activities, rolls, and buttons to clear the activity or request that they choose a new activity/reroll. Clicking the button to request a new activity/reroll will pop up the exploration chooser dialog for the player(s).
-
