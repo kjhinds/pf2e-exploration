@@ -5,7 +5,9 @@
 	  <tr>
 	    <th>Actor</th>
 		<th>Activity</th>
+		{{#if GM}}
 		<th>Roll</th>
+		{{/if}}
 		{{#if interactable}}
 		<th>Request</th>
 		{{/if}}
@@ -18,11 +20,13 @@
 		  data-actor-name="{{member.name}}">
 	    <td>{{ member.name }}</td>
 		<td>{{ member.activity }}</td>
+		{{#if GM}}
 		<td>
 		  {{#each member.rollSummary as |roll|}}
 		  <p>{{ roll.label }} - {{ roll.total }}</p>
 		  {{/each}}
 		</td>
+		{{/if}}
 		{{#if ../interactable}}
 		<td>
 		  {{#if member.activity}}

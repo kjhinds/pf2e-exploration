@@ -1,24 +1,50 @@
 import { TRACKER_TEMPLATE } from './constants.js';
-import { getPartyExplorationData } from './party-data.js';
+import { getPartyExplorationData, getPublicPartyData } from './party-data.js';
 
 const TOOLTIP_ID = 'pf2e-exploration-tooltip';
 const renderTemplate = foundry.applications.handlebars.renderTemplate;
 
+let mouseoverListener = null;
+let mouseoutListener = null;
+let tooltipTimeout = null;
+
 export function registerExplorationTooltip() {
-  if (!game.user.isGM) return;
-  
   const actorTab = document.querySelector('#sidebar-tabs button[data-tab="actors"]');
   if (!actorTab) return;
 
-  actorTab.addEventListener('mouseover', () => showExplorationTooltip());
-  actorTab.addEventListener('mouseout', () => hideExplorationTooltip());
+  if (mouseoverListener) {
+    actorTab.removeEventListener('mouseover', mouseoverListener);
+  }
+  if (mouseoutListener) {
+    actorTab.removeEventListener('mouseout', mouseoutListener);
+  }
+
+  mouseoverListener = () => showExplorationTooltip();
+  mouseoutListener = (event) => {
+    const relatedTarget = event.relatedTarget;
+    
+    if (relatedTarget && actorTab.contains(relatedTarget)) {
+      return;
+    }
+    
+    if (tooltipTimeout) clearTimeout(tooltipTimeout);
+    tooltipTimeout = setTimeout(() => hideExplorationTooltip(), 100);
+  };
+
+  actorTab.addEventListener('mouseover', mouseoverListener);
+  actorTab.addEventListener('mouseout', mouseoutListener);
 }
 
 async function showExplorationTooltip() {
-  const partyMembers = getPartyExplorationData();
+  const partyMembers = game.user.isGM ? getPartyExplorationData() : getPublicPartyData();
   if (partyMembers.length === 0) return;
-  
-  const explorationTable = await renderTemplate(TRACKER_TEMPLATE, {partyMembers, interactable: false});  
+
+  const existingTooltip = document.getElementById(TOOLTIP_ID);
+  if (existingTooltip) {
+    existingTooltip.remove();
+  }
+
+  const explorationTable = await renderTemplate(TRACKER_TEMPLATE, {partyMembers, GM: game.user.isGM, interactable: false});
   const content = document.createElement('div');
   content.id = TOOLTIP_ID;
   content.insertAdjacentHTML('afterbegin', explorationTable);
@@ -36,5 +62,17 @@ function positionTooltip(content) {
 }
 
 function hideExplorationTooltip() {
-  document.getElementById(TOOLTIP_ID)?.remove();
+  // Clear any pending timeouts
+  if (tooltipTimeout) {
+    clearTimeout(tooltipTimeout);
+    tooltipTimeout = null;
+  }
+  
+  // Use a small delay to prevent flickering when quickly moving between elements
+  setTimeout(() => {
+    const tooltip = document.getElementById(TOOLTIP_ID);
+    if (tooltip) {
+      tooltip.remove();
+    }
+  }, 50);
 }
