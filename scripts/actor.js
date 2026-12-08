@@ -28,7 +28,15 @@ async function onActorUpdate(actor, changes, options, userId) {
 	}
   }
   
-  if (activityIds.length === 0) recordCheckResult(actor, '', '');
+  if (activityIds.length === 0) {
+    const effectNames = getPackItemNames(EXPLORATION_EFFECTS_PACK_ID);
+    const existingEffectIds = actor.items
+      .filter((item) => effectNames.includes(item.name) && item.type === 'effect')
+      .map((item) => item._id);
+
+    await actor.deleteEmbeddedDocuments('Item', existingEffectIds);
+    recordCheckResult(actor, '', '');
+  }
 }
 
 async function setActivityEffect(actor, activityName) {
