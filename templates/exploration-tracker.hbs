@@ -20,7 +20,7 @@
 		  data-actor-name="{{member.name}}">
 	    <td>{{ member.name }}</td>
 		<td>{{ member.activity }}</td>
-		{{#if GM}}
+		{{#if ../GM}}
 		<td>
 		  {{#each member.rollSummary as |roll|}}
 		  <p>{{ roll.label }} - {{ roll.total }}</p>
@@ -32,11 +32,10 @@
 		  {{#if member.activity}}
 		  <button type='button' data-action='clearActivity'>Clear Activity</button>
 		  {{/if}}
-		  {{#if member.roll}}
+		  {{#if member.hasCheckActivity}}
 		  <button type='button' data-action='requestReroll'>Request Reroll</button>
-		  {{else}}
-		  <button type='button' data-action='requestActivity'>Request Activity</button>
 		  {{/if}}
+		  <button type='button' data-action='requestActivity'>Request Activity</button>
 		</td>
 		{{/if}}
 	  </tr>
@@ -46,6 +45,7 @@
   {{#if interactable}}
   <div class='sidebyside'>
     <button type='button' data-action='requestPartyActivities'>Request Party Activities</button>
+	<button type='button' data-action='requestPartyReroll'>Request Party Rerolls</button>
 	<button type='button' data-action='clearAllActivities'>Clear All Activities</button>
 	<button type='button' data-action='closeWindow'>Close</button>
   </div>

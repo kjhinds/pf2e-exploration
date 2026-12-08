@@ -44,6 +44,7 @@ export class ExplorationTracker extends HandlebarsApplicationMixin(ApplicationV2
       requestReroll: ExplorationTracker.onRequestReroll,
 	    requestActivity: ExplorationTracker.onRequestActivity,
 	    requestPartyActivities: ExplorationTracker.onRequestPartyActivities,
+	    requestPartyReroll: ExplorationTracker.onRequestPartyReroll,
 	    clearAllActivities: ExplorationTracker.onClearAllActivities,
 	    closeWindow: ExplorationTracker.onCloseWindow
     }
@@ -58,8 +59,9 @@ export class ExplorationTracker extends HandlebarsApplicationMixin(ApplicationV2
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.partyMembers = getPartyExplorationData();
-	context.interactable = true;
-	return context;
+	  context.interactable = true;
+    context.GM = game.user.isGM;
+	  return context;
   }
 
   static onClearActivity(event, target) {
@@ -69,14 +71,13 @@ export class ExplorationTracker extends HandlebarsApplicationMixin(ApplicationV2
   }
 
   static onRequestReroll(event, target) {
-	const data = target.closest("[data-actor-id]")?.dataset
-	
+	const data = target.closest("[data-actor-id]")?.dataset;
 	emitSocketMessage({
       type: 'request-reroll',
       actorId: data.actorId,
       activityName: data.actorActivity,
     });
-    ui.notifications.info(`Requested ${data.actorName} reroll their ${data.activityName} check.`);
+    ui.notifications.info(`Requested ${data.actorName} reroll their ${data.actorActivity} check.`);
   }
   
   static onRequestActivity(event, target) {
@@ -93,6 +94,19 @@ export class ExplorationTracker extends HandlebarsApplicationMixin(ApplicationV2
 	  type: 'request-exploration',
 	});
 	ui.notifications.info(`Requested party exploration activities`);
+  }
+
+  static onRequestPartyReroll(event, target) {
+	const partyMembers = getPartyExplorationData();
+    const rerollTargets = partyMembers.filter((m) => m.hasCheckActivity && m.activity);
+	for (const member of rerollTargets) {
+      emitSocketMessage({
+        type: 'request-reroll',
+        actorId: member.id,
+        activityName: member.activity,
+      });
+    }
+    ui.notifications.info(`Requested party rerolls for ${rerollTargets.length} active check(s).`);
   }
   
   static onClearAllActivities(event, target) {
